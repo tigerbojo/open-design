@@ -69,7 +69,11 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export function resolveProjectRoot(moduleDir: string): string {
-  const daemonDir = path.basename(moduleDir) === 'dist'
+  if (process.env.OD_PROJECT_ROOT) return path.resolve(process.env.OD_PROJECT_ROOT);
+  // Strip both `dist` (built) and `src` (tsx dev) layers so dev and prod
+  // resolve to the same workspace root.
+  const base = path.basename(moduleDir);
+  const daemonDir = base === 'dist' || base === 'src'
     ? path.dirname(moduleDir)
     : moduleDir;
   return path.resolve(daemonDir, '../..');

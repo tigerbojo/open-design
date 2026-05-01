@@ -164,7 +164,11 @@ export const AGENT_DEFS = [
     // Prompt delivered via stdin (`codex exec -`) to avoid Windows
     // `spawn ENAMETOOLONG` while keeping Codex on its structured JSON stream.
     buildArgs: (_prompt, _imagePaths, _extra, options = {}, runtimeContext = {}) => {
-      const args = ['exec', '--json', '--skip-git-repo-check', '--full-auto'];
+      // `--full-auto` triggers sandbox initialization that fails with `os
+      // error 2` on Windows when cwd is a hidden folder like `.od/projects/<id>/`.
+      // Falling back to explicit `--sandbox workspace-write` keeps cwd-write
+      // permissions without the sandbox bootstrap that breaks on Windows.
+      const args = ['exec', '--json', '--skip-git-repo-check', '--sandbox', 'workspace-write'];
       if (process.env.OD_CODEX_DISABLE_PLUGINS === '1') {
         args.push('--disable', 'plugins');
       }
