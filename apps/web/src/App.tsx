@@ -72,7 +72,13 @@ export function App() {
         const next = { ...prev };
         if (alive) {
           if (!next.agentId) {
-            const firstAvailable = agentList.find((a) => a.available);
+            // Prefer subscription-backed CLIs that ship with typed event
+            // parsers and deliver high artifact-protocol compliance.
+            const PREFERRED_ORDER = ['claude', 'gemini', 'opencode', 'codex'];
+            const byPreference = PREFERRED_ORDER
+              .map((id) => agentList.find((a) => a.id === id && a.available))
+              .find(Boolean);
+            const firstAvailable = byPreference ?? agentList.find((a) => a.available);
             if (firstAvailable) next.agentId = firstAvailable.id;
           }
           if (!next.designSystemId && dsList.length > 0) {
